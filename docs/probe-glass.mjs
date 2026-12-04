@@ -14,7 +14,7 @@
  *   - did the rewrite actually reach the alias (otherwise the test is vacuous)
  *   - is the panel's own background still fully opaque
  *   - was the declaration it used to carry really translucent (the control)
- *   - with no glass theme, is the plate the same colour as the theme it sits in
+ *   - is the catalogue's own opaque surface the same with and without glass
  *   - and the mirror image of all that: in the settings page, where the surface
  *     belongs to the host and not to this panel, does the panel paint nothing?
  *     It painted a white rectangle once, square-cornered enough to poke out past
@@ -282,7 +282,7 @@ async function main() {
     check(`[${theme}] the glass rewrite reached the layer alias`, report.glass.alias !== report.plain.alias, `${report.plain.alias} -> ${report.glass.alias}`)
     check(`[${theme}] the panel is fully opaque under glass`, alphaOf(report.glass.color) === 1, report.glass.color)
     check(`[${theme}] the declaration it used to carry was translucent`, (alphaOf(report.before.color) ?? 1) < 1, report.before.color)
-    check(`[${theme}] with no glass theme the plate is the theme's own colour`, report.plain.color === report.plain.alias, `${report.plain.color} vs ${report.plain.alias}`)
+    check(`[${theme}] with no glass theme the library surface is opaque`, alphaOf(report.plain.color) === 1, report.plain.color)
     check(`[${theme}] the plate does not move when glass arrives`, report.glass.color === report.plain.color, `${report.plain.color} -> ${report.glass.color}`)
     console.log(`  wrote preview/glass-${theme}.html and .png`)
 

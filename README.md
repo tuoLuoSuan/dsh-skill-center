@@ -8,14 +8,9 @@ dsh plugin --profile <你的 profile> add dsh-skill-center
 
 装上之后侧边栏底部会多出一个「技能中心」按钮：
 
-![浏览技能](docs/screenshots/browse-light.png)
+![技能中心：浅色双列目录，左侧为 DSH 设置页导航](docs/screenshots/library-preview.webp)
 
-| | |
-| --- | --- |
-| ![同名冲突](docs/screenshots/conflict-dark.png) | ![本机导入](docs/screenshots/local-light.png) |
-| 占名、缺件、不完整、名字不合法：四种坏法各配自己的后果与选项 | 扫描 35 个别的 agent 技能目录，把 DSH 看不见的技能导进来 |
-| ![已安装](docs/screenshots/installed-light.png) | ![深色主题](docs/screenshots/browse-dark.png) |
-| 装完之后的状态：来路、更新检查、调用开关、回收站 | 颜色全走 `--dsw-alias-*` 令牌，没有第二套样式表 |
+浅色是象牙白底，深色是石墨底；两套都用低饱和青绿色提示当前来源和主操作。有空间时目录排两列，窄抽屉自动回到单列，搜索与筛选各占一行。截图使用预览示例数据。
 
 面板分三块。**发现**聚合 5 个来源的技能目录，能按中英文关键词搜，也能按分类和 star 排序。**已安装**直接读你本机的 `~/.dsh/skills`，把每个技能的来源、文件数和校验结果列出来，并且可以就地开关（关掉不等于删掉，见下面「关掉一个技能」），还能告诉你每个技能被模型调用过几次。**本机**扫的是 35 个别家 agent 的目录，把 DSH 看不见的技能导进来。
 
@@ -330,8 +325,7 @@ node docs/probe-usage.mjs      # 调用次数：多帧日志真的全读到了�
 
 `docs/theme.css` 和几份 slot / service 目录 JSON 是从 DeepSeek 自己的 bundle 里抽出来的，
 **没有提交进仓库**（`node docs/theme-tokens.mjs`、`node docs/extract-slot-catalog.mjs`
-可以对着你自己的安装重新生成）——所以全新 clone 直接跑 `preview.mjs` 之前，先跑一次
-`theme-tokens.mjs`。
+可以对着你自己的安装重新生成）。全新 clone 可以直接跑 `preview.mjs`，没有宿主令牌时会使用示例外壳。
 
 `docs/verify-clone.mjs` 就是把上面这件事反过来验一遍：它 clone 一份公开仓库到临时目录，
 跑一遍裸 clone 上应当通过的检查，确认没有哪个文件只存在于作者的机器上（生成的产物忘了提交、
@@ -367,13 +361,11 @@ asar 里的 JS）。`probe-npm-install.mjs` 直接调那个二进制，不走 `.
 **这块面板不在玻璃主题下让路。** 壁纸类插件把宿主变透明的办法，是把
 `--dsw-alias-bg-layer-*` 这几个别名重写成 `color-mix(…, transparent)`；凡是拿这些别名
 当自己背景的面，壁纸就会透上来。对话气泡透一点没问题，一张罗列文件树的列表不行。所以
-面板的颜色画在一块不透明底板上：`--sc-plate` 取自静态调色板
-（`--dsw-static-neutral-bluish-*`，任何主题都不改写它），`--sc-solid` 再把主题底色叠在
-它上面。没有玻璃主题时两层同色，等于什么都没改；有玻璃主题时面板仍是实心的。
+抽屉和黏性详情工具栏使用自己的不透明 `--sc-solid`，分别为浅色和深色定义。壁纸插件可以改写宿主的背景别名，不会改变技能中心这两处的透明度。
 
 但这张底板只铺在抽屉里，因为只有抽屉那块地是它的。设置页那一份是宿主的地盘，面板在那儿
 是客人。客人自己铺一张底板，就是在设置对话框上盖一个白方块，方到能从对话框自己的圆角里
-冒出来。0.2.1 就是这样，在设置页里看着像个异物。所以 `--sc-solid` 只画在抽屉上，
+冒出来。0.2.1 就是这样，在设置页里看着像个异物。所以 `--sc-solid` 不铺满设置页，
 `.sc-root` 什么都不画：抽屉里由抽屉铺，设置页里由宿主铺。
 
 `docs/probe-glass.mjs` 把这个约定变成断言：它不问壁纸插件在不在，只问「别名被别人改成
@@ -386,9 +378,7 @@ asar 里的 JS）。`probe-npm-install.mjs` 直接调那个二进制，不走 `.
 **来源标签一行放不下就换行，不横滚。** 原来是一行到底、放不下就左右滚，右边缘还加了一道
 渐隐遮罩，想让被切掉的标签看起来像「还有更多」。遮罩不是提示：一个来源可以整个落在边缘
 外面，而唯一能发现它的办法是去滚一条根本不画滚动条的带子。有人就是这么中招的——靠无意间
-按了一下方向键才看见「DSH 技能包」。现在 `.sc-sources` 会换行，`flex-basis: 600px` 是五个
-标签一行所需的宽度：要不到这么多，它就落到视图切换下面独占一行；要得到（设置页），它还
-在原处。`docs/probe-rail.mjs` 只问一个截图答不上来的问题：每个标签是不是都在自己的容器
+按了一下方向键才看见「DSH 技能包」。现在 `.sc-sources` 始终位于视图切换的下一行，不够宽就自然换行。`docs/probe-rail.mjs` 只问一个截图答不上来的问题：每个标签是不是都在自己的容器
 里。它问两遍，第二遍把旧声明强制加回去，因为一个不可能失败的检查不算检查。
 
 ### 文件
@@ -418,7 +408,7 @@ asar 里的 JS）。`probe-npm-install.mjs` 直接调那个二进制，不走 `.
 面向 DSH `0.2.0-rc.2`。刻意不使用 `@deepseek-ai/dsh-client-ui-primitives` 的任何导出，
 也不 import `installSettingsSection` / `settingsNamespace`。前者在 0.1.7 会重命名图标，
 后者在当前版本根本不存在，而且缺失的具名导入是模块求值期的 SyntaxError，会整棵插件树
-一起崩掉。图标全部内联 SVG，颜色一律走 `--dsw-alias-*` 令牌，因此自动跟随明暗主题。
+一起崩掉。图标用内联 SVG，明暗主题由宿主标记驱动，配色局限在插件作用域。
 
 不要按 peer 自身的版本号写 `peerDependencies`：DSH 的门禁是拿 range 去和 dsh 自己的
 版本做 `semver.satisfies`，所以 `"@deepseek-ai/cordis": "~4.0.4"` 这种写法语义是错的。
@@ -457,26 +447,9 @@ tag.dataset.pluginCss = 'dsh-skill-center/client.css' // 唯一标签 id，兼�
 
 ### 视觉
 
-视觉上贴着 DSH 自己的设计系统走，不带第二套配色。
+技能中心采用参考书库的视觉：衬线标题负责区分层级，技能名称优先于路径和星标，边界用克制的细线而不是悬浮阴影。在安装确认里，来源、文件与检查结果用相同的层级呈现。
 
-DSH 基本是单色系统。`--dsw-alias-brand-primary` 浅色下是近黑 `#0f1115`、深色下是近白
-`#f9fafb`，主按钮就是黑/白药丸；唯一成体系的彩色是 `--dsw-alias-link`（`deepseek-500` /
-`deepseek-400`）。所以皮肤的强调色只有这一处蓝，状态色只用 red / green / amber 令牌。
-`--dsw-alias-bg-skeleton`、`--dsw-shadow-lv1/2/3`、`--dsw-font-*`、`--dsw-alias-markdown-*`
-都直接复用，字号与圆角不自己发明。
-
-浅色下 `bg-base` 与 `bg-layer-1/2/3` 四个值全是纯白，层次只能靠边框、遮罩与阴影做；深色下
-四层才真的分得开（950 / 875 / 850 / 800）。因此卡片用 `border-l1` 发丝边加 hover 才浮起，
-而不是给面板加底色。
-
-还有一条是踩过才记住的：别名令牌会随主题翻转，底色不翻转的组件就不能拿它上墨。
-`--dsw-alias-toast-bg` 在浅色和深色下都是深的（`neutral-bluish-800` / `750`），而
-`--dsw-alias-label-primary` 浅色下是近黑，两个凑一起就是黑底黑字。这个 bug 出现过一次，
-只在浅色下可见，靠用户在真实界面里发现。给固定深色表面配字要用永远为浅的调色板项
-（`--dsw-static-neutral-bluish-00`），不是会翻转的别名；反过来，主按钮那种底色自己会翻转
-的地方（`button-primary-fill` + `label-primary-foreground`）就该成对用别名。
-
-全部尺寸与颜色收敛在 `.sc-scope` 这一个作用域根的 CSS 变量里，主题切换不需要第二套样式表。
+`.sc-scope` 继承宿主的字体令牌，用宿主的暗色标记选择各自的实色表面、文字和状态颜色；切换主题不需要再注入样式表。布局按面板本身的宽度响应，同一个面板放在侧边抽屉和设置页里都能适应可用空间。状态与选中项不只依靠颜色：按键标记、下划线、边框和文案也提供反馈。
 
 ---
 
