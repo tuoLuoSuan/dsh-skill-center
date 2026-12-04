@@ -8,7 +8,7 @@ dsh plugin --profile <你的 profile> add dsh-skill-center
 
 装上之后侧边栏底部会多出一个「技能中心」按钮：
 
-![技能中心：浅色双列目录，左侧为 DSH 设置页导航](docs/screenshots/library-preview.webp)
+![技能中心：浅色双列目录，左侧为 DSH 设置页导航](https://raw.githubusercontent.com/tuoLuoSuan/dsh-skill-center/442324b7f790afaf7d858a6339221e39e0fc23ae/docs/screenshots/library-preview.webp)
 
 浅色是象牙白底，深色是石墨底；两套都用低饱和青绿色提示当前来源和主操作。有空间时目录排两列，窄抽屉自动回到单列，搜索与筛选各占一行。截图使用预览示例数据。
 
@@ -85,7 +85,7 @@ Windows 上在 `<安装目录>\resources\runtime\cli\bin\dsh.cmd`。
 **刚发版的那 24 小时里，请把版本号写上**：
 
 ```powershell
-dsh plugin --profile <你的 profile> add dsh-skill-center@0.4.2
+dsh plugin --profile <你的 profile> add dsh-skill-center@0.4.3
 ```
 
 pnpm 11 自带一个发版冷却期（内置的 `minimumReleaseAge`，默认 24 小时，不写在任何配置文件里，
