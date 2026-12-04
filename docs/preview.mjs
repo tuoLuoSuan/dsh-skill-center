@@ -12,17 +12,33 @@
  * Output: docs/preview/*.html and docs/preview/*.png
  */
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { React, mount, renderHtml, find, textOf } from './mini-react.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const outDir = join(here, 'preview')
-const shotDir = join(here, 'screenshots')
 const bundleSource = readFileSync(join(here, '..', 'client', 'client.js'), 'utf8')
-const themeCss = readFileSync(join(here, 'theme.css'), 'utf8')
+const themePath = join(here, 'theme.css')
+// Mock host chrome for clean checkouts; do not require extracted host assets.
+const themeCss = existsSync(themePath) ? readFileSync(themePath, 'utf8') : `
+body {
+  --dsw-alias-bg-base: #f7f8fa;
+  --dsw-alias-bg-layer-1: #fff;
+  --dsw-specific-sidebar-fill: #eef0f3;
+}
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: #1c1f23;
+  --dsw-alias-bg-layer-1: #25282c;
+  --dsw-alias-label-primary: #eef0f4;
+  --dsw-alias-label-secondary: #c0c7cf;
+  --dsw-alias-label-tertiary: #a5adb7;
+  --dsw-specific-sidebar-fill: #202329;
+  --dsw-specific-sidebar-nav-item-active: #323841;
+  --dsw-specific-bubble: #293448;
+}`
 
 // Set SKILL_CENTER_CHROME to point at a browser this list does not know about.
 const CHROME = [
@@ -576,7 +592,7 @@ body {
 `
 
 const page = (theme, markup, extraCss = '') => `<!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><title>skill-center preview</title>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>skill-center preview</title>
 <style>${themeCss}</style>
 <style>${APP_CSS}${extraCss}</style>
 <style>${css}</style>
@@ -589,7 +605,6 @@ const page = (theme, markup, extraCss = '') => `<!doctype html>
 
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(outDir, { recursive: true })
-mkdirSync(shotDir, { recursive: true })
 
 /** Boot a fresh copy of the bundle so each scenario starts from a clean store. */
 function freshHarness() {
@@ -837,15 +852,6 @@ if (CHROME === undefined) {
   process.exit(0)
 }
 
-// The README shows a handful of these. `docs/preview/` is gitignored (20 PNGs
-// of churn), so the ones worth committing are copied out to a stable name.
-const HIGHLIGHTS = {
-  browse: 'browse',
-  conflict: 'conflict',
-  local: 'local',
-  installed: 'installed',
-}
-
 for (const entry of written) {
   const htmlPath = join(outDir, `${entry.name}.html`)
   const pngPath = join(outDir, `${entry.name}.png`)
@@ -856,13 +862,9 @@ for (const entry of written) {
     '--force-device-scale-factor=2',
     '--window-size=1240,860',
     `--screenshot=${pngPath}`,
-    `file:///${htmlPath.replace(/\\/g, '/')}`,
+    pathToFileURL(htmlPath).href,
   ], { stdio: 'ignore' })
   console.log(`  ${entry.name}.png`)
 
-  const [id, theme] = [entry.name.slice(0, entry.name.lastIndexOf('-')), entry.name.slice(entry.name.lastIndexOf('-') + 1)]
-  if (HIGHLIGHTS[id] !== undefined) {
-    copyFileSync(pngPath, join(shotDir, `${HIGHLIGHTS[id]}-${theme}.png`))
-  }
 }
-console.log(`done — README shots refreshed in docs/screenshots/`)
+console.log('done — local screenshots are in docs/preview/')

@@ -404,7 +404,10 @@ console.log('\n[styles]')
 const styleNode = styleElements[0]
 check('a <style> element was injected', styleNode !== undefined && styleNode.attributes['data-dsh-skill-center'] !== undefined,
   JSON.stringify(styleNode?.attributes))
-check('css uses the harness theme tokens', typeof styleNode?.textContent === 'string' && styleNode.textContent.includes('--dsw-alias-bg-layer-2'),
+check('css inherits host typography while defining themed opaque library surfaces',
+  typeof styleNode?.textContent === 'string' && styleNode.textContent.includes('var(--dsw-font-family,') &&
+  /body\[data-ds-dark-theme\] \.sc-scope \{[\s\S]*?--sc-solid: #[0-9a-f]{6};/.test(styleNode.textContent) &&
+  /\.sc-drawer \{[\s\S]*?background: var\(--sc-solid\)/.test(styleNode.textContent),
   `${styleNode?.textContent?.length ?? 0} chars`)
 
 console.log('\n[stylesheet ownership]')
@@ -514,7 +517,8 @@ check('the result count is shown', (panelTree?.html ?? '').includes('19'), 'tota
 console.log('\n[interaction: search]')
 const inputOf = (tree) => find(tree, (node) => node.type === 'input' && String(node.props.className ?? '').includes('sc-input'))
 const input = inputOf(panelTree)
-check('search input is present', input !== undefined, input?.props?.placeholder)
+check('search input is present and named independently of its placeholder',
+  input !== undefined && Boolean(input.props['aria-label']), input?.props?.placeholder)
 if (input !== undefined) {
   input.props.onChange({ target: { value: 'pdf' } })
   const echoedInput = inputOf(renderPanel())
