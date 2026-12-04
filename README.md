@@ -90,7 +90,7 @@ Windows 上在 `<安装目录>\resources\runtime\cli\bin\dsh.cmd`。
 **刚发版的那 24 小时里，请把版本号写上**：
 
 ```powershell
-dsh plugin --profile <你的 profile> add dsh-skill-center@0.4.0
+dsh plugin --profile <你的 profile> add dsh-skill-center@0.4.2
 ```
 
 pnpm 11 自带一个发版冷却期（内置的 `minimumReleaseAge`，默认 24 小时，不写在任何配置文件里，
