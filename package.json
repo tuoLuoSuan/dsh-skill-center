@@ -35,7 +35,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node docs/smoke-host.mjs && node docs/smoke-client.mjs && node docs/check-classes.mjs",
+    "test": "node docs/smoke-install.mjs && node docs/smoke-host.mjs && node docs/smoke-client.mjs && node docs/check-classes.mjs",
     "prepublishOnly": "node docs/audit-publish.mjs"
   },
   "exports": {
